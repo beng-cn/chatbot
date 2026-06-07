@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  run_mode: debug
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  username: root
+  password: 181871ZX
+  database: Online_Shopping_System
+  charset: utf8mb4
+  parse_time: true
+  loc: Local
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: ""
+  db: 0
+
+jwt:
+  secret: your-secret-key-change-it-in-production
+  expire_hours: 24
+
+alipay:
+  app_id: 9021000164619421
+  private_key: "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCSXG5uO4tVfLbw/ms4HgxcZjM3qHsp6Q/7b21WfFbCDXNRG4uz+vJs1kLj3WNFGRVbgOmpS9TZ53ce2+qqjlRfw4e7vLwpZphkCf9cCR1i2U7B8C7eJbF1pwN+Fcfp3iA3PLaqLBJu22c8+kGJo6f3JWOA5l9fVO0KEPHfsXJ4TsccuwPfKNBck1G18sOevg+9M1ckQIdp1ufbcxmI2I/SUc9VDZU8ELJztCsagxUGhsecwPyh8RbohOMHPBYccgRKiUy9IzvS08or6uGdVU1Wx1nzDKHm4mQjCAwmHrRr2DJSsAWrsLx5ep1yE9B/MnXLDTZtFAt/WIrKup48TS4LAgMBAAECggEAeYyv3XYv+fgQCkaQjtNNmrL5mCCg4KaAsmTQngG3H4OCIHrK49bl3AN5G7oxhiIVvZ9q7kFe7PSw1fz3f1uisME3CW/tqEhfCL3QyAN91yj3olKw6abOIRJp8R1voEbr5FPUs7DUQiKOM3L2WLOEe9keMN+hlw91qGV4Kjk5ArXQJxVZaFkjqO9ppn6UlYPGyBGR6adeKQBnlIqvMs5KvnU0iJtxCszHFfjpySiNbngCe6CgQfB0sUSATamO/DhcaxNV2Mk1YCyMK9u6jjslA5nNTZcwzBiMBm4+aUx17FCpcE9DJLkLeKYeciWqgzj4z4VZXA75VPZAZNXjsm7wWQKBgQDIu5F3Tx0md9JSVCEdk6cSU88QS/SJqfcJfjp7vvAlc2y/gWtS0+JI061NE0nEGEataFfFraUnskUeD0i3q3/Eq1dF+S4EiB5EteTU8aExOiO0THt5QRvimoLVuNc4GnJnQfRwgkn1Nk7nRma8QjkArFz9B/LYnCE/7ivGzBxM9wKBgQC6qIlJmFEIEoYWbNtprXMrKySvUuJTrnzN8IosInMpsrUgxQ7B/ofzKtyIJB7zMY0n9t1TtYiosWMXIlIkcVqWymh3NTlHv2xbJCxHKgrRjWv58Osbi/0riKHJkycelP6IXoMTqekyitcz1+yXuMAv25nV+8+b9KnU4JoIkx8GjQKBgAiiYNBz+7oC324hJkeCaWZVaou16K/fOrwSzOszvFqwC1Z1d6tZZ9tgF41ALiUcMjYVTek33enGNkjjuWoFG3rXL+rXnA4f2MV12YD7X8ahTJXd0FXX4h4uLUCKMd+863zbjmskf4/npR83nQWuB4uq3lkX9W8x0BBS61kiwHjjAoGATEpKInxQ0j3P9CZ131F3OvOdQNNdkdpFRF7F+pfx/d7+zO/9wihoJGkmTbaFt9xO10C84VPXESu/Vls+u4pg/jSoUeC9EqgYf3/fYQ678T4eHb/sOAwVY8+qYJr2aDd5eP84D7doirHYl2XvW2u1kVnuHFmZVyK+rzVFf6+yBJkCgYAHHah0lRaqSRiS+acOlZ7PNPXWgsvf5gMSzotHd4p6/O5brS58gzYS5FQDb7vIysAbwfNhzZ71VCGSSX7PbIYwtsXHyYdmmDNO/n85ScCmb9uuJ2CUb6ct7nRHI9YeFWcF746HwVKJ1nACpOs3wiiwM9zQdyZFjrZrChPa1Lah3w=="
+  public_key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk8HIH/I2xPX+XtI6IB5zRD71HcUdJDThwBX/xwNKXsl1WxxpEO0AnTO4dme3VpBXYsyUPTeZ224dsKRUVpy36VjZoApn94F+oKhJJwEByfkx7DlFKuz1ZelqCjQpe5maOnVZKCPgXp89+aMDVyCeedZgakSGiO33OidrdquDmR8MA7Xma40e3LMkf27Old85m5jH4Eo50EknwjFX0ZHLHviFns9P9AbZCLpCuPKB3nC3GM4r9gNL3Hxsq9yhfSLgkErFdU3RUea5uWZ9w8r2kFvb7RLPUCoh4Qd5pJJT6Zz/R2MFNCm8Wrs2aGwcqwSPaeIEGRKEl6tcU58oZQrpwwIDAQAB"
+  notify_url: http://127.0.0.1:8080/api/alipay/notify
+  return_url: http://127.0.0.1:8080/api/alipay/success
+
+cache:
+  hot_product_warm_up_limit: 100

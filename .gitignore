@@ -1,0 +1,14 @@
+# Environment
+.env
+
+# Build output
+chatbot.exe
+chatbot
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
