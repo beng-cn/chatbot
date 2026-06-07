@@ -7,33 +7,33 @@ import (
 	"github.com/google/uuid"
 )
 
-// Message represents a single chat message.
+// Message 表示一条聊天消息。
 type Message struct {
-	Role    string `json:"role"`    // "user" or "assistant"
+	Role    string `json:"role"`    // "user" 或 "assistant"
 	Content string `json:"content"`
 }
 
-// Session holds the full conversation history for a chat session.
+// Session 保存一个会话的完整对话历史。
 type Session struct {
 	ID        string    `json:"id"`
 	Messages  []Message `json:"messages"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// Store provides thread-safe, in-memory session management.
+// Store 提供线程安全的内存会话管理。
 type Store struct {
 	mu       sync.RWMutex
 	sessions map[string]*Session
 }
 
-// NewStore creates a new in-memory session store.
+// NewStore 创建一个新的内存会话存储。
 func NewStore() *Store {
 	return &Store{
 		sessions: make(map[string]*Session),
 	}
 }
 
-// NewSession creates a new session and returns it.
+// NewSession 创建一个新会话并返回。
 func (s *Store) NewSession() *Session {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -47,14 +47,14 @@ func (s *Store) NewSession() *Session {
 	return sess
 }
 
-// GetSession retrieves a session by ID. Returns nil if not found.
+// GetSession 根据 ID 获取会话。如果未找到则返回 nil。
 func (s *Store) GetSession(id string) *Session {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.sessions[id]
 }
 
-// AddMessage appends a message to the session's history.
+// AddMessage 向会话历史中追加一条消息。
 func (s *Store) AddMessage(sessionID, role, content string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

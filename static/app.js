@@ -1,11 +1,11 @@
-// ===== Configuration =====
+// ===== 配置 =====
 const API_URL = '/api/chat';
 
-// ===== State =====
+// ===== 状态 =====
 let sessionId = localStorage.getItem('chat_session_id') || '';
 let isStreaming = false;
 
-// ===== DOM Elements =====
+// ===== DOM 元素 =====
 const chatArea = document.getElementById('chatArea');
 const messageInput = document.getElementById('messageInput');
 const sendBtn = document.getElementById('sendBtn');
@@ -13,15 +13,15 @@ const newChatBtn = document.getElementById('newChatBtn');
 const welcomeMessage = document.getElementById('welcomeMessage');
 const charCount = document.getElementById('charCount');
 
-// ===== Initialize =====
+// ===== 初始化 =====
 document.addEventListener('DOMContentLoaded', () => {
-    // Auto-resize textarea
+    // 自动调整文本框高度
     messageInput.addEventListener('input', () => {
         autoResize();
         updateCharCount();
     });
 
-    // Send on Enter (Shift+Enter for newline)
+    // Enter 发送，Shift+Enter 换行
     messageInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -29,17 +29,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Send button
+    // 发送按钮
     sendBtn.addEventListener('click', sendMessage);
 
-    // New chat button
+    // 新建会话按钮
     newChatBtn.addEventListener('click', newChat);
 
-    // Focus input on load
+    // 页面加载后自动聚焦输入框
     messageInput.focus();
 });
 
-// ===== Functions =====
+// ===== 功能函数 =====
 
 function autoResize() {
     messageInput.style.height = 'auto';
@@ -56,23 +56,23 @@ async function sendMessage() {
     const message = messageInput.value.trim();
     if (!message || isStreaming) return;
 
-    // Clear input
+    // 清空输入框
     messageInput.value = '';
     messageInput.style.height = 'auto';
     updateCharCount();
 
-    // Hide welcome
+    // 隐藏欢迎页
     if (welcomeMessage) {
         welcomeMessage.style.display = 'none';
     }
 
-    // Add user message bubble
+    // 添加用户消息气泡
     addMessage('user', message);
 
-    // Add assistant message placeholder
+    // 添加助手消息占位
     const assistantMsg = addMessage('assistant', '');
 
-    // Disable input while streaming
+    // 流式传输期间禁用输入
     setStreaming(true);
 
     try {
@@ -93,7 +93,7 @@ async function sendMessage() {
             throw new Error(`HTTP ${response.status}: ${text}`);
         }
 
-        // Read SSE stream
+        // 读取 SSE 流
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
@@ -105,9 +105,9 @@ async function sendMessage() {
 
             buffer += decoder.decode(value, { stream: true });
 
-            // Process complete SSE events
+            // 处理完整的 SSE 事件
             const lines = buffer.split('\n');
-            buffer = lines.pop() || ''; // keep incomplete line in buffer
+            buffer = lines.pop() || ''; // 保留不完整的行在 buffer 中
 
             for (const line of lines) {
                 if (!line.startsWith('data: ')) continue;
@@ -129,12 +129,12 @@ async function sendMessage() {
                         updateMessageContent(assistantMsg, `❌ 错误: ${event.error}`);
                     }
                 } catch (e) {
-                    // Skip malformed JSON
+                    // 跳过格式错误的 JSON
                 }
             }
         }
     } catch (err) {
-        console.error('Chat error:', err);
+        console.error('聊天请求出错:', err);
         updateMessageContent(assistantMsg, `❌ 请求失败: ${err.message}`);
     } finally {
         setStreaming(false);
@@ -148,13 +148,13 @@ function addMessage(role, content) {
 
     const roleLabel = document.createElement('div');
     roleLabel.className = 'message-role';
-    roleLabel.textContent = role === 'user' ? '你' : 'Claude';
+    roleLabel.textContent = role === 'user' ? '你' : 'AI';
 
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
 
     if (role === 'assistant' && content === '') {
-        // Show loading dots while waiting
+        // 等待回复时显示加载动画
         contentDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
     } else {
         contentDiv.innerHTML = role === 'assistant' ? renderMarkdown(content) : escapeHtml(content);
@@ -182,7 +182,7 @@ function renderMarkdown(text) {
         return escapeHtml(text).replace(/\n/g, '<br>');
     }
     try {
-        // Configure marked
+        // 配置 marked
         marked.setOptions({
             breaks: true,
             gfm: true,
@@ -209,13 +209,13 @@ function newChat() {
     sessionId = '';
     localStorage.removeItem('chat_session_id');
     chatArea.innerHTML = '';
-    // Re-add welcome message
+    // 重新添加欢迎信息
     const welcome = document.createElement('div');
     welcome.className = 'welcome';
     welcome.id = 'welcomeMessage';
     welcome.innerHTML = `
         <div class="welcome-icon">🤖</div>
-        <h2>你好！我是 Claude</h2>
+        <h2>你好！我是 AI 助手</h2>
         <p>我可以回答问题、编写代码、分析数据、翻译语言等等。请在下方输入你的问题。</p>
     `;
     chatArea.appendChild(welcome);

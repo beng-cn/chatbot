@@ -12,13 +12,13 @@ import (
 	"chatbot/session"
 )
 
-// ChatHandler handles chat API requests.
+// ChatHandler 处理聊天 API 请求。
 type ChatHandler struct {
-	sessions  *session.Store
-	aiSvc     *service.AIService
+	sessions *session.Store
+	aiSvc    *service.AIService
 }
 
-// NewChatHandler creates a new ChatHandler.
+// NewChatHandler 创建一个新的 ChatHandler。
 func NewChatHandler(s *session.Store, svc *service.AIService) *ChatHandler {
 	return &ChatHandler{
 		sessions: s,
@@ -26,13 +26,13 @@ func NewChatHandler(s *session.Store, svc *service.AIService) *ChatHandler {
 	}
 }
 
-// chatRequest is the JSON body for a chat API request.
+// chatRequest 是聊天 API 请求的 JSON 体。
 type chatRequest struct {
 	Message   string `json:"message"`
 	SessionID string `json:"session_id,omitempty"`
 }
 
-// sseEvent represents a Server-Sent Event.
+// sseEvent 表示一个服务器推送事件（Server-Sent Event）。
 type sseEvent struct {
 	Type      string `json:"type"`
 	Content   string `json:"content,omitempty"`
@@ -40,32 +40,32 @@ type sseEvent struct {
 	Error     string `json:"error,omitempty"`
 }
 
-// HandleChat handles POST /api/chat — the main streaming chat endpoint.
+// HandleChat 处理 POST /api/chat —— 主要的流式聊天端点。
 func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, "仅支持 POST 方法", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Parse request body
+	// 解析请求体
 	var req chatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		http.Error(w, "请求体格式无效", http.StatusBadRequest)
 		return
 	}
 
-	// Validate message
+	// 校验消息
 	req.Message = strings.TrimSpace(req.Message)
 	if req.Message == "" {
-		http.Error(w, "Message is required", http.StatusBadRequest)
+		http.Error(w, "消息不能为空", http.StatusBadRequest)
 		return
 	}
 	if len(req.Message) > 4000 {
-		http.Error(w, "Message too long (max 4000 characters)", http.StatusBadRequest)
+		http.Error(w, "消息过长（最多 4000 个字符）", http.StatusBadRequest)
 		return
 	}
 
-	// Get or create session
+	// 获取或创建会话
 	sessID := req.SessionID
 	if sessID != "" {
 		sessID = strings.TrimSpace(sessID)
@@ -83,10 +83,10 @@ func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 		sessID = sess.ID
 	}
 
-	// Add user message to session
+	// 将用户消息保存到会话
 	h.sessions.AddMessage(sessID, "user", req.Message)
 
-	// Build message list for API
+	// 构建发送给 API 的消息列表
 	messages := make([]service.Message, len(sess.Messages))
 	for i, m := range sess.Messages {
 		messages[i] = service.Message{
@@ -95,7 +95,7 @@ func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Set up SSE headers
+	// 设置 SSE 响应头
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
@@ -104,15 +104,15 @@ func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		http.Error(w, "Streaming not supported", http.StatusInternalServerError)
+		http.Error(w, "当前连接不支持流式传输", http.StatusInternalServerError)
 		return
 	}
 
-	// Stream AI response
+	// 流式获取 AI 回复
 	events, err := h.aiSvc.StreamChat(messages)
 	if err != nil {
-		log.Printf("Error starting AI stream: %v", err)
-		writeSSE(w, flusher, sseEvent{Type: "error", Error: fmt.Sprintf("API error: %v", err)})
+		log.Printf("启动 AI 流式响应失败: %v", err)
+		writeSSE(w, flusher, sseEvent{Type: "error", Error: fmt.Sprintf("API 错误: %v", err)})
 		return
 	}
 
@@ -124,11 +124,11 @@ func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 			fullResponse.WriteString(event.Content)
 			writeSSE(w, flusher, sseEvent{Type: "delta", Content: event.Content})
 		case "error":
-			log.Printf("API streaming error: %s", event.Error)
+			log.Printf("API 流式传输错误: %s", event.Error)
 			writeSSE(w, flusher, sseEvent{Type: "error", Error: event.Error})
 			return
 		case "done":
-			// Save full assistant response to session
+			// 将完整的助手回复保存到会话
 			if fullResponse.Len() > 0 {
 				h.sessions.AddMessage(sessID, "assistant", fullResponse.String())
 			}
@@ -138,7 +138,7 @@ func (h *ChatHandler) HandleChat(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// HandleHealth handles GET /api/health — health check endpoint.
+// HandleHealth 处理 GET /api/health —— 健康检查端点。
 func (h *ChatHandler) HandleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -148,7 +148,7 @@ func (h *ChatHandler) HandleHealth(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// CORSMiddleware wraps a handler with basic CORS support.
+// CORSMiddleware 为 handler 添加基本的 CORS 支持。
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -164,7 +164,7 @@ func CORSMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// LoggingMiddleware logs each HTTP request with method, path, and duration.
+// LoggingMiddleware 记录每个 HTTP 请求的方法、路径和耗时。
 func LoggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
@@ -173,7 +173,7 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// writeSSE writes a single SSE event to the response writer and flushes.
+// writeSSE 将单个 SSE 事件写入响应并刷新缓冲区。
 func writeSSE(w http.ResponseWriter, flusher http.Flusher, event sseEvent) {
 	data, _ := json.Marshal(event)
 	fmt.Fprintf(w, "data: %s\n\n", data)

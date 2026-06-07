@@ -16,45 +16,45 @@ import (
 var staticFiles embed.FS
 
 func main() {
-	// Load configuration
+	// 加载配置
 	cfg, err := config.Load()
 	if err != nil {
-		log.Fatalf("Failed to load config: %v", err)
+		log.Fatalf("加载配置失败: %v", err)
 	}
 
-	// Initialize services
+	// 初始化服务
 	sessionStore := session.NewStore()
 	aiSvc := service.NewAIService(cfg.APIKey, cfg.APIBaseURL, cfg.APIProvider, cfg.Model, cfg.SystemPrompt)
 
-	// Initialize handlers
+	// 初始化 handler
 	chatHandler := handler.NewChatHandler(sessionStore, aiSvc)
 
-	// Set up routes
+	// 注册路由
 	mux := http.NewServeMux()
 
-	// API routes
+	// API 路由
 	mux.HandleFunc("/api/chat", chatHandler.HandleChat)
 	mux.HandleFunc("/api/health", chatHandler.HandleHealth)
 
-	// Serve static files (embedded)
+	// 提供嵌入的静态文件服务
 	staticFS, err := fs.Sub(staticFiles, "static")
 	if err != nil {
-		log.Fatalf("Failed to create static sub-filesystem: %v", err)
+		log.Fatalf("创建静态文件子系统失败: %v", err)
 	}
 	mux.Handle("/", http.FileServer(http.FS(staticFS)))
 
-	// Apply middleware
+	// 应用中间件
 	var h http.Handler = mux
 	h = handler.LoggingMiddleware(h)
 	h = handler.CORSMiddleware(h)
 
-	// Start server
+	// 启动服务器
 	addr := ":" + cfg.Port
-	log.Printf("🚀 Chatbot server starting on http://localhost%s", addr)
+	log.Printf("🚀 聊天机器人服务器启动于 http://localhost%s", addr)
 	log.Printf("   Provider: %s | Model: %s", cfg.APIProvider, cfg.Model)
-	log.Printf("   Press Ctrl+C to stop")
+	log.Printf("   按 Ctrl+C 停止")
 
 	if err := http.ListenAndServe(addr, h); err != nil {
-		log.Fatalf("Server failed: %v", err)
+		log.Fatalf("服务器启动失败: %v", err)
 	}
 }

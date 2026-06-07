@@ -1,4 +1,4 @@
-/* ===== Reset & Base ===== */
+/* ===== 重置与基础样式 ===== */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -31,7 +31,7 @@ html, body {
     line-height: 1.6;
 }
 
-/* ===== App Layout ===== */
+/* ===== 应用布局 ===== */
 .app {
     display: flex;
     flex-direction: column;
@@ -40,7 +40,7 @@ html, body {
     margin: 0 auto;
 }
 
-/* ===== Header ===== */
+/* ===== 顶栏 ===== */
 .header {
     display: flex;
     align-items: center;
@@ -86,7 +86,7 @@ html, body {
     border-color: var(--accent);
 }
 
-/* ===== Chat Area ===== */
+/* ===== 聊天区域 ===== */
 .chat-area {
     flex: 1;
     overflow-y: auto;
@@ -97,7 +97,7 @@ html, body {
     scroll-behavior: smooth;
 }
 
-/* ===== Welcome Screen ===== */
+/* ===== 欢迎页 ===== */
 .welcome {
     flex: 1;
     display: flex;
@@ -126,7 +126,7 @@ html, body {
     font-size: 15px;
 }
 
-/* ===== Messages ===== */
+/* ===== 消息 ===== */
 .message {
     display: flex;
     flex-direction: column;
@@ -179,7 +179,7 @@ html, body {
     border: 1px solid var(--border-color);
 }
 
-/* ===== Markdown in messages ===== */
+/* ===== 消息中的 Markdown ===== */
 .message-content h1, .message-content h2, .message-content h3 {
     margin-top: 12px;
     margin-bottom: 6px;
@@ -263,7 +263,7 @@ html, body {
     text-decoration: underline;
 }
 
-/* ===== Loading dots ===== */
+/* ===== 加载动画 ===== */
 .loading-dots {
     display: inline-flex;
     gap: 4px;
@@ -286,7 +286,7 @@ html, body {
     40% { transform: scale(1); }
 }
 
-/* ===== Error message ===== */
+/* ===== 错误消息 ===== */
 .error-message {
     background: rgba(239, 68, 68, 0.15);
     border: 1px solid var(--danger);
@@ -297,7 +297,7 @@ html, body {
     align-self: center;
 }
 
-/* ===== Input Area ===== */
+/* ===== 输入区域 ===== */
 .input-area {
     padding: 16px 20px;
     border-top: 1px solid var(--border-color);
@@ -370,7 +370,7 @@ html, body {
     margin-top: 6px;
 }
 
-/* ===== Responsive ===== */
+/* ===== 响应式 ===== */
 @media (max-width: 600px) {
     .header {
         padding: 10px 14px;
@@ -392,7 +392,7 @@ html, body {
     }
 }
 
-/* ===== Scrollbar ===== */
+/* ===== 滚动条 ===== */
 .chat-area::-webkit-scrollbar {
     width: 6px;
 }

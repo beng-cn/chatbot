@@ -10,30 +10,30 @@ import (
 	"strings"
 )
 
-// Message represents a chat message for the AI API.
+// Message 表示发送给 AI API 的一条聊天消息。
 type Message struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
 }
 
-// DeltaEvent represents a single text delta from the streaming response.
+// DeltaEvent 表示流式响应中的单个文本增量。
 type DeltaEvent struct {
-	Type    string `json:"type"`    // "delta", "done", "error"
-	Content string `json:"content"` // text chunk (for delta events)
+	Type    string `json:"type"`    // "delta"、"done"、"error"
+	Content string `json:"content"` // 文本块（delta 事件时使用）
 	Error   string `json:"error,omitempty"`
 }
 
-// AIService handles communication with AI APIs (Anthropic & OpenAI-compatible).
+// AIService 负责与 AI API 的通信（支持 Anthropic 及 OpenAI 兼容接口）。
 type AIService struct {
 	apiKey   string
 	baseURL  string
-	provider string // "anthropic" or "openai-compatible"
+	provider string // "anthropic" 或 "openai-compatible"
 	model    string
 	system   string
 	client   *http.Client
 }
 
-// NewAIService creates a new AI API client.
+// NewAIService 创建一个新的 AI API 客户端。
 func NewAIService(apiKey, baseURL, provider, model, systemPrompt string) *AIService {
 	return &AIService{
 		apiKey:   apiKey,
@@ -45,7 +45,7 @@ func NewAIService(apiKey, baseURL, provider, model, systemPrompt string) *AIServ
 	}
 }
 
-// StreamChat sends messages to the AI API and streams text deltas back through a channel.
+// StreamChat 将消息发送给 AI API，并通过 channel 流式返回文本增量。
 func (s *AIService) StreamChat(messages []Message) (<-chan DeltaEvent, error) {
 	switch s.provider {
 	case "anthropic":
@@ -53,11 +53,11 @@ func (s *AIService) StreamChat(messages []Message) (<-chan DeltaEvent, error) {
 	case "openai-compatible":
 		return s.streamOpenAICompatible(messages)
 	default:
-		return nil, fmt.Errorf("unknown API provider: %s", s.provider)
+		return nil, fmt.Errorf("未知的 API provider: %s", s.provider)
 	}
 }
 
-// ===== Anthropic (native Messages API) =====
+// ===== Anthropic（原生 Messages API）=====
 
 type anthropicRequest struct {
 	Model     string    `json:"model"`
@@ -78,12 +78,12 @@ func (s *AIService) streamAnthropic(messages []Message) (<-chan DeltaEvent, erro
 
 	bodyBytes, err := json.Marshal(reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal request: %w", err)
+		return nil, fmt.Errorf("请求序列化失败: %w", err)
 	}
 
 	req, err := http.NewRequest("POST", s.baseURL, bytes.NewReader(bodyBytes))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("创建请求失败: %w", err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -93,13 +93,13 @@ func (s *AIService) streamAnthropic(messages []Message) (<-chan DeltaEvent, erro
 
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to send request: %w", err)
+		return nil, fmt.Errorf("发送请求失败: %w", err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		return nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(body))
+		return nil, fmt.Errorf("API 返回状态码 %d: %s", resp.StatusCode, string(body))
 	}
 
 	events := make(chan DeltaEvent, 100)
@@ -156,13 +156,13 @@ func (s *AIService) streamAnthropic(messages []Message) (<-chan DeltaEvent, erro
 	return events, nil
 }
 
-// ===== OpenAI-compatible API (DeepSeek, etc.) =====
+// ===== OpenAI 兼容 API（DeepSeek 等）=====
 
 type openAIRequest struct {
-	Model     string    `json:"model"`
+	Model     string          `json:"model"`
 	Messages  []openAIMessage `json:"messages"`
-	Stream    bool      `json:"stream"`
-	MaxTokens int       `json:"max_tokens,omitempty"`
+	Stream    bool            `json:"stream"`
+	MaxTokens int             `json:"max_tokens,omitempty"`
 }
 
 type openAIMessage struct {
@@ -171,7 +171,7 @@ type openAIMessage struct {
 }
 
 func (s *AIService) streamOpenAICompatible(messages []Message) (<-chan DeltaEvent, error) {
-	// Build messages with system prompt
+	// 构建包含系统提示词的消息列表
 	apiMessages := []openAIMessage{
 		{Role: "system", Content: s.system},
 	}
@@ -191,15 +191,15 @@ func (s *AIService) streamOpenAICompatible(messages []Message) (<-chan DeltaEven
 
 	bodyBytes, err := json.Marshal(reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal request: %w", err)
+		return nil, fmt.Errorf("请求序列化失败: %w", err)
 	}
 
-	// Build URL: baseURL + /v1/chat/completions (or just baseURL/chat/completions for some)
+	// 拼接 URL：baseURL + /v1/chat/completions
 	endpoint := strings.TrimRight(s.baseURL, "/") + "/v1/chat/completions"
 
 	req, err := http.NewRequest("POST", endpoint, bytes.NewReader(bodyBytes))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("创建请求失败: %w", err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -208,13 +208,13 @@ func (s *AIService) streamOpenAICompatible(messages []Message) (<-chan DeltaEven
 
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to send request: %w", err)
+		return nil, fmt.Errorf("发送请求失败: %w", err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		return nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(body))
+		return nil, fmt.Errorf("API 返回状态码 %d: %s", resp.StatusCode, string(body))
 	}
 
 	events := make(chan DeltaEvent, 100)
@@ -242,14 +242,14 @@ func (s *AIService) streamOpenAICompatible(messages []Message) (<-chan DeltaEven
 				continue
 			}
 
-			// OpenAI-compatible streaming format:
-			// {"choices":[{"delta":{"content":"Hello"},"index":0}]}
+			// OpenAI 兼容流式格式：
+			// {"choices":[{"delta":{"content":"你好"},"index":0}]}
 			if choices, ok := event["choices"].([]interface{}); ok && len(choices) > 0 {
 				choice := choices[0].(map[string]interface{})
 
-				// Check finish_reason
+				// 检查 finish_reason
 				if finishReason, ok := choice["finish_reason"].(string); ok && finishReason != "" {
-					// Stream is done — but there might be a final content delta before this
+					// 流结束，但在此之前可能还有最后一个内容增量
 					if delta, ok := choice["delta"].(map[string]interface{}); ok {
 						if content, ok := delta["content"].(string); ok && content != "" {
 							events <- DeltaEvent{Type: "delta", Content: content}
@@ -259,7 +259,7 @@ func (s *AIService) streamOpenAICompatible(messages []Message) (<-chan DeltaEven
 					return
 				}
 
-				// Extract content delta
+				// 提取内容增量
 				if delta, ok := choice["delta"].(map[string]interface{}); ok {
 					if content, ok := delta["content"].(string); ok && content != "" {
 						events <- DeltaEvent{Type: "delta", Content: content}
